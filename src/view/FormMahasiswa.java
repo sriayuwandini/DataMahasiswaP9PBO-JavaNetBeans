@@ -24,7 +24,7 @@ public class FormMahasiswa extends javax.swing.JFrame {
      */
     public FormMahasiswa() {
         initComponents();
-        String[] kolom = {"No", "NIM", "Nama Mahasiswa", "Program Studi", "IPK"};
+        String[] kolom = {"No", "NIM", "Nama Mahasiswa", "Program Studi", "IPK", "Predikat"};
         tableModel = new DefaultTableModel(kolom, 0);
         tblMahasiswa.setModel(tableModel);
         tampilData();
@@ -37,7 +37,12 @@ public class FormMahasiswa extends javax.swing.JFrame {
 
         for (Mahasiswa m : daftarMahasiswa) {
             Object[] baris = {
-                no++, m.getNim(), m.getNama(), m.getProdi(), String.format("%.2f", m.getIpk())
+                no++,
+                m.getNim(),
+                m.getNama(),
+                m.getProdi(),
+                String.format("%.2f", m.getIpk()),
+                m.getPredikat()    // kolom ke-6
             };
             tableModel.addRow(baris);
             totalIpk += m.getIpk();
@@ -133,15 +138,23 @@ public class FormMahasiswa extends javax.swing.JFrame {
 
         tblMahasiswa.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null}
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null}
             },
             new String [] {
-                "No", "NIM", "Nama", "Prodi", "IPK"
+                "No", "NIM", "Nama", "Prodi", "IPK", "Predikat"
             }
-        ));
+        ) {
+            boolean[] canEdit = new boolean [] {
+                true, true, true, true, true, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
         tblMahasiswa.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 tblMahasiswaMouseClicked(evt);
@@ -218,18 +231,18 @@ public class FormMahasiswa extends javax.swing.JFrame {
                     .addComponent(lblNim)
                     .addComponent(lblIpk))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(txtIpk, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(txtNim, javax.swing.GroupLayout.PREFERRED_SIZE, 22, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(txtNim, javax.swing.GroupLayout.DEFAULT_SIZE, 28, Short.MAX_VALUE)
+                    .addComponent(txtIpk))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lblNama)
                     .addComponent(lblProdi))
                 .addGap(9, 9, 9)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(txtNama, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(cmbProdi, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(txtNama, javax.swing.GroupLayout.DEFAULT_SIZE, 28, Short.MAX_VALUE)
+                    .addComponent(cmbProdi))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btnTambah)
                     .addComponent(btnReset)
@@ -279,6 +292,25 @@ public class FormMahasiswa extends javax.swing.JFrame {
                     "IPK Tidak Valid", JOptionPane.WARNING_MESSAGE);
                 return;
             }
+
+            // Cek NIM duplikat (for-each)
+            boolean duplikat = false;
+            for (Mahasiswa m : daftarMahasiswa) {
+                if (m.getNim().equalsIgnoreCase(nim)) {
+                    duplikat = true;
+                    break;
+                }
+            }
+
+            if (duplikat) {
+                JOptionPane.showMessageDialog(this,
+                    "NIM " + nim + " sudah terdaftar!",
+                    "Peringatan", JOptionPane.WARNING_MESSAGE);
+                txtNim.requestFocus();
+                return;   // hentikan proses, data tidak ditambahkan
+            }
+
+            // Lolos pemeriksaan, baru ditambahkan (cukup satu kali)
             daftarMahasiswa.add(new Mahasiswa(nim, nama, prodi, ipk));
             tampilData();
             resetForm();
