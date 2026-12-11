@@ -20,6 +20,16 @@ public class Mahasiswa {
         this.prodi = prodi;
         this.ipk = ipk;
     }
+    
+    public String getPredikat() {
+        if (ipk >= 3.51) {
+            return "Cumlaude";
+        } else if (ipk >= 3.00) {
+            return "Sangat Memuaskan";
+        } else {
+            return "Memuaskan";
+        }
+    }
 
     public String getNim()   { return nim; }
     public String getNama()  { return nama; }
